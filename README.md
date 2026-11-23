@@ -1,69 +1,40 @@
 # Project2ArtemMatyrin
 
-My first REST API in Spring Boot (Exercise 16, Task 2). Backend only, no frontend.
+My first REST API in Spring Boot (Exercise 16, Task 2).
 
-The project was created in IntelliJ IDEA with Spring Initializr (Maven, Java, Spring Web, Spring Data JPA, H2 Database, Spring Boot DevTools).
-Swagger UI (springdoc-openapi) was added afterwards.
-
-## Project structure
-
-- `product.api` – `ProductController` (`@RestController`) accepts HTTP requests; `request` / `response` hold `ProductRequest`, `UpdateProductRequest` and `ProductResponse`
-- `product.domain` – `Product`, a JPA entity (`@Entity`, table `products`)
-- `product.repository` – `ProductRepository` (`JpaRepository`) and `OldProductRepository`, the earlier HashMap version
-- `product.service` – `ProductService` (`@Service`) with the business logic
-- `product.support` – `ProductMapper` (`@Component`), `ProductExceptionSupplier`, `ProductExceptionAdvisor` (`@ControllerAdvice`) and `exception.ProductNotFoundException`
-- `shared.api.response` – `ErrorMessageResponse`
+It uses Spring Web, Spring Data JPA, H2 Database and Swagger.
 
 ## Endpoints
 
-| Method | Path | Result |
-|---|---|---|
-| POST | `/api/v1/products` | 201 Created |
-| GET | `/api/v1/products/{id}` | 200 OK, or 404 if not found |
-| GET | `/api/v1/products` | 200 OK (list) |
-| PUT | `/api/v1/products/{id}` | 200 OK, or 404 if not found |
-| DELETE | `/api/v1/products/{id}` | 204 No Content, or 404 if not found |
+- `POST /api/v1/products` – create a product
+- `GET /api/v1/products/{id}` – find a product by id
+- `GET /api/v1/products` – find all products
+- `PUT /api/v1/products/{id}` – update a product
+- `DELETE /api/v1/products/{id}` – delete a product
 
-Example body for POST: `{"name": "First product"}`, and for PUT: `{"name": "twoAfterUpdate", "id": 2}`.
-
-If the product does not exist, `ProductExceptionAdvisor` catches `ProductNotFoundException` and returns
-404 with `{"message": "Product with 99 not found"}` instead of a 500 Internal Server Error.
-
-## Why does ProductRepository work although it is empty?
-
-`ProductRepository` is an interface that extends `JpaRepository<Product, Long>`. `JpaRepository` (through
-`ListCrudRepository`, `CrudRepository` and others) already declares `save`, `findById`, `findAll`, `deleteById` and more,
-so `ProductService` compiles because those methods are inherited from the parent interfaces.
-At startup, Spring Data JPA finds the interface and creates a proxy class that implements it. That proxy
-delegates to `SimpleJpaRepository`, which uses Hibernate (`EntityManager`) to run the SQL. Spring then injects this
-bean into `ProductService`, so we never write the implementation ourselves.
+If the product does not exist, the API returns 404 with a message.
 
 ## How to run
 
-Run `Project2ArtemMatyrinApplication` in IntelliJ IDEA (or `./mvnw spring-boot:run`) and open:
+Run `Project2ArtemMatyrinApplication` and open:
 
-- Swagger UI: http://localhost:8080/swagger-ui/index.html
-- OpenAPI JSON: http://localhost:8080/v3/api-docs
-- H2 console: http://localhost:8080/console (JDBC URL: `jdbc:h2:mem:testdb`, user `sa`, empty password)
+- Swagger: http://localhost:8080/swagger-ui/index.html
+- H2 console: http://localhost:8080/console (JDBC URL: `jdbc:h2:mem:testdb`)
+
+## Why does the empty ProductRepository work?
+
+`ProductRepository` extends `JpaRepository`, which already has `save`, `findById`, `findAll` and `deleteById`.
+Spring Data JPA creates the implementation automatically when the app starts.
 
 ## Screenshots
 
-![POST in Postman](screenshots/post.png)
-
-![Swagger UI](screenshots/swagger.png)
-
-![api-docs](screenshots/api-docs.png)
-
-![GET by id](screenshots/get.png)
-
-![404 not found](screenshots/not-found.png)
-
-![PUT update](screenshots/put.png)
-
-![GET all](screenshots/get-all.png)
-
+![Swagger](screenshots/swagger.png)
+![POST](screenshots/post.png)
+![GET](screenshots/get.png)
+![404](screenshots/not-found.png)
+![PUT](screenshots/put.png)
 ![DELETE](screenshots/delete.png)
-
+![GET all](screenshots/get-all.png)
+![api-docs](screenshots/api-docs.png)
 ![H2 table](screenshots/h2-table.png)
-
-![H2 SELECT](screenshots/h2-select.png)
+![H2 select](screenshots/h2-select.png)
